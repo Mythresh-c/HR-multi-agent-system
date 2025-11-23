@@ -1,0 +1,6 @@
+candidate_id,name,skills,years_experience,resume_text
+CAND-001,Alice Smith,"Python,AI,FastAPI,Docker",5,Experienced Python developer with a focus on AI agents and backend systems using FastAPI.
+CAND-002,Bob Jones,"Java,Spring,SQL",8,Senior Java developer with enterprise experience.
+CAND-003,Charlie Brown,"Python,Pandas,Scikit-Learn,Statistics",3,Data scientist with a passion for machine learning and statistical analysis.
+CAND-004,Diana Prince,"React,JavaScript,CSS",4,Frontend developer specializing in React and modern UI libraries.
+CAND-005,Eve Polastri,"Python,Django,SQL,AWS",6,Full stack python developer with cloud experience.

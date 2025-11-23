@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent HR Assistant</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 20px; background-color: #f0f2f6; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #0e1117; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid #ddd; }
+        .tab { padding: 10px 20px; cursor: pointer; border: 1px solid transparent; border-bottom: none; margin-right: 5px; background: #eee; border-radius: 5px 5px 0 0; }
+        .tab.active { background: white; border-color: #ddd; border-bottom-color: white; font-weight: bold; }
+        .content { display: none; }
+        .content.active { display: block; }
+        .section { margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 5px; }
+        button { background-color: #ff4b4b; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #ff2b2b; }
+        select { padding: 10px; font-size: 16px; margin-right: 10px; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🤖 Multi-Agent HR Assistant</h1>
+
+    <div class="tabs">
+        <div class="tab active" onclick="openTab('recruitment')">Recruitment Agent</div>
+        <div class="tab" onclick="openTab('leave')">Leave Management Agent</div>
+    </div>
+
+    <!-- Recruitment Tab -->
+    <div id="recruitment" class="content active">
+        <div class="section">
+            <label>Select Job ID:</label>
+            <select id="job_id">
+                {% for job in job_ids %}
+                <option value="{{ job }}">{{ job }}</option>
+                {% endfor %}
+            </select>
+            <button onclick="runRecruitment()">Run Recruitment Pipeline</button>
+        </div>
+        <div id="recruitment-results"></div>
+    </div>
+
+    <!-- Leave Tab -->
+    <div id="leave" class="content">
+        <div class="section">
+            <label>Select Request ID:</label>
+            <select id="req_id">
+                {% for req in request_ids %}
+                <option value="{{ req }}">{{ req }}</option>
+                {% endfor %}
+            </select>
+            <button onclick="runLeave()">Evaluate Leave Request</button>
+        </div>
+        <div id="leave-results"></div>
+    </div>
+</div>
+
+<script>
+    function openTab(tabName) {
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    async function runRecruitment() {
+        const jobId = document.getElementById('job_id').value;
+        const resultDiv = document.getElementById('recruitment-results');
+        resultDiv.innerHTML = "Running agents...";
+        
+        const formData = new FormData();
+        formData.append('job_id', jobId);
+
+        const response = await fetch('/run_recruitment', { method: 'POST', body: formData });
+        const data = await response.json();
+
+        if (data.error) {
+            resultDiv.innerHTML = `<div class="error">${data.error}</div>`;
+            return;
+        }
+
+        let html = `<h3>Job Details</h3><pre>${JSON.stringify(data.job, null, 2)}</pre>`;
+        
+        html += `<h3>Matched Candidates (Agent 1)</h3><table><tr><th>ID</th><th>Score</th><th>Matched Skills</th></tr>`;
+        data.matches.forEach(m => {
+            html += `<tr><td>${m.candidate_id}</td><td>${m.match_score.toFixed(2)}</td><td>${m.matched_skills.join(', ')}</td></tr>`;
+        });
+        html += `</table>`;
+
+        html += `<h3>Shortlist (Agent 2)</h3><table><tr><th>ID</th><th>Score</th></tr>`;
+        data.shortlist.shortlist.forEach(s => {
+            html += `<tr><td>${s.candidate_id}</td><td>${s.score.toFixed(2)}</td></tr>`;
+        });
+        html += `</table>`;
+
+        html += `<h3>Schedule (Agent 3)</h3><table><tr><th>ID</th><th>Slot</th></tr>`;
+        data.schedule.schedule.forEach(s => {
+            html += `<tr><td>${s.candidate_id}</td><td>${s.slot}</td></tr>`;
+        });
+        html += `</table>`;
+
+        resultDiv.innerHTML = html;
+    }
+
+    async function runLeave() {
+        const reqId = document.getElementById('req_id').value;
+        const resultDiv = document.getElementById('leave-results');
+        resultDiv.innerHTML = "Evaluating...";
+        
+        const formData = new FormData();
+        formData.append('req_id', reqId);
+
+        const response = await fetch('/run_leave', { method: 'POST', body: formData });
+        const data = await response.json();
+
+        if (data.error) {
+            resultDiv.innerHTML = `<div class="error">${data.error}</div>`;
+            return;
+        }
+
+        let html = `<h3>Request Details</h3><pre>${JSON.stringify(data.request, null, 2)}</pre>`;
+        html += `<h3>Agent Decision (Agent 4)</h3>`;
+        html += `<p class="${data.decision.approved ? 'success' : 'error'}">Decision: ${data.decision.approved ? 'APPROVED' : 'REJECTED'}</p>`;
+        html += `<p>Reason: ${data.decision.reason}</p>`;
+        html += `<p>Remaining Days After: ${data.decision.remaining_days_after}</p>`;
+
+        resultDiv.innerHTML = html;
+    }
+</script>
+
+</body>
+</html>

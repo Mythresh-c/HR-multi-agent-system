@@ -1,0 +1,4 @@
+job_id,title,description,required_skills
+JOB-001,Senior Python Developer,We are looking for a senior python developer with experience in AI and web frameworks.,"Python,AI,Django,FastAPI,SQL"
+JOB-002,Data Scientist,Join our data team to build predictive models.,"Python,Pandas,Scikit-Learn,Machine Learning,Statistics"
+JOB-003,Frontend Engineer,Build beautiful UIs with React.,"React,JavaScript,CSS,HTML,TypeScript"

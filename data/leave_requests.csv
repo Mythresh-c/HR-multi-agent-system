@@ -1,0 +1,4 @@
+request_id,employee_id,name,remaining_days,requested_start,requested_end,reason
+REQ-001,EMP-101,John Doe,10,2023-12-01,2023-12-05,Vacation
+REQ-002,EMP-102,Jane Roe,2,2023-11-20,2023-11-25,Family event
+REQ-003,EMP-103,Sam Smith,5,2023-12-10,2023-12-10,Sick leave
